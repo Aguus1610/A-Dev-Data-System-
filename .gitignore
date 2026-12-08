@@ -1,0 +1,12 @@
+.env
+*.db
+storage/
+__pycache__/
+.venv/
+node_modules/
+dist/
+*.xlsx
+# Muestras documentales reales: NUNCA al repositorio (usar tests/fixtures anonimizados)
+samples_private/
+*.jpg
+*.jpeg
