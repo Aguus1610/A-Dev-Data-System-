@@ -1,7 +1,9 @@
 """Pipeline documental híbrido: validar -> texto digital (si existe) -> OCR -> texto para el parser.
 Pendiente (ver PROJECT_STATUS): corrección de perspectiva y manejo avanzado de escaneos torcidos."""
 from __future__ import annotations
-import io, os
+
+import io
+import os
 from dataclasses import dataclass
 
 MAGIC = {b"%PDF": "application/pdf", b"\xff\xd8\xff": "image/jpeg", b"\x89PNG": "image/png"}
@@ -31,13 +33,15 @@ class PageText:
 
 
 def blur_score(img) -> float:
-    import cv2, numpy as np
+    import cv2
+    import numpy as np
     g = cv2.cvtColor(np.array(img.convert("RGB")), cv2.COLOR_RGB2GRAY)
     return float(cv2.Laplacian(g, cv2.CV_64F).var())
 
 
 def _prep(img):
-    import cv2, numpy as np
+    import cv2
+    import numpy as np
     from PIL import ImageOps
     img = ImageOps.exif_transpose(img).convert("RGB")
     g = cv2.cvtColor(np.array(img), cv2.COLOR_RGB2GRAY)

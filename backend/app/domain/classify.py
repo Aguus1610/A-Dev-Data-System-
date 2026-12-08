@@ -1,7 +1,9 @@
 """Clasificación de renglones y sugerencias de categoría por reglas explícitas.
 Las reglas son genéricas (español comercial); NO contienen datos de ninguna factura concreta."""
 from __future__ import annotations
+
 import re
+
 from .models import InvoiceLine, LineType, Suggestion
 
 LINE_RULES: list[tuple[LineType, re.Pattern]] = [

@@ -1,13 +1,15 @@
 """Exportación XLSX desde un snapshot consistente (spec §18). Excel no es la base de datos."""
 from __future__ import annotations
-from decimal import Decimal
+
 from datetime import date
+from decimal import Decimal
+
 from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.formatting.rule import CellIsRule, FormulaRule
-from openpyxl.worksheet.table import Table, TableStyleInfo
-from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter as L
+from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.worksheet.table import Table, TableStyleInfo
 
 NAVY, ACC = "0B1F4B", "4F46E5"
 FONT = "Arial"
@@ -99,7 +101,7 @@ def build_workbook(snap: dict, path: str) -> str:
         ws.cell(n + 3, 7, "Valor de stock").font = Font(name=FONT, bold=True)
         ws.cell(n + 3, 8, f"=SUMPRODUCT(E2:E{n+1},F2:F{n+1})").number_format = MONEY
         ws.conditional_formatting.add(f"E2:E{n+1}", CellIsRule(operator="equal", formula=["0"], fill=PatternFill("solid", bgColor="FCA5A5")))
-        ws.conditional_formatting.add(f"F2:F{n+1}", FormulaRule(formula=[f'ISBLANK(F2)'], fill=MISSING))
+        ws.conditional_formatting.add(f"F2:F{n+1}", FormulaRule(formula=['ISBLANK(F2)'], fill=MISSING))
     _sheet(wb, "Inventario", INV_COLS, inv_rows, extra=inv_extra)
 
     def var_extra(ws, n):

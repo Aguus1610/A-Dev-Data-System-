@@ -1,7 +1,9 @@
 """Validaciones matemáticas determinísticas. La IA nunca las reemplaza (spec §9)."""
 from __future__ import annotations
+
 from decimal import Decimal
-from .models import Invoice, ValidationStatus, LineType
+
+from .models import Invoice, LineType, ValidationStatus
 from .money import q2
 
 TOL = Decimal("0.02")  # tolerancia de redondeo configurable
@@ -21,14 +23,14 @@ def validate_invoice(inv: Invoice, tol: Decimal = TOL) -> Invoice:
     for raw in inv.unparsed_lines:
         inv.issues.append(f"renglon_no_interpretado:{raw[:60]}")
     if inv.subtotal is not None:
-        s = sum((l.amount for l in inv.lines), Decimal("0"))
+        s = sum((l.amount for l in inv.lines), Decimal(0))
         if abs(s - inv.subtotal) > tol:
             inv.issues.append(f"suma_renglones({s})!=subtotal({inv.subtotal})")
     else:
         inv.issues.append("subtotal_no_extraido")
     base = None
     if inv.subtotal is not None:
-        base = inv.subtotal - (inv.discount or Decimal("0"))
+        base = inv.subtotal - (inv.discount or Decimal(0))
     if inv.vat is not None and inv.vat_rate is not None and base is not None:
         exp = q2(base * inv.vat_rate / Decimal(100))
         d = abs(exp - inv.vat)
@@ -49,7 +51,7 @@ def validate_invoice(inv: Invoice, tol: Decimal = TOL) -> Invoice:
 def summary(inv: Invoice) -> dict:
     prod = inv.merchandise_lines
     ship = [l for l in inv.lines if l.line_type == LineType.SHIPPING]
-    z = Decimal("0")
+    z = Decimal(0)
     return {
         "lines": len(inv.lines),
         "merchandise_lines": len(prod),

@@ -1,8 +1,12 @@
 """Importación de inventarios Excel con asignación de columnas, revisión y confirmación (Tarea 3)."""
 from __future__ import annotations
-import re, unicodedata
+
+import re
+import unicodedata
 from decimal import Decimal, InvalidOperation
+
 from openpyxl import load_workbook
+
 from ..domain.money import parse_ar_amount
 
 FIELDS = ["name", "sku", "color", "size", "stock", "cost", "price", "barcode", "category", "supplier_code"]
@@ -63,7 +67,7 @@ def import_rows(headers: list[str], rows: list[list], mapping: dict[str, int | N
     """Devuelve {valid: [...], errors: [...]}. Nada se guarda hasta que el usuario confirme la revisión."""
     valid, errors, seen = [], [], set()
     for n, r in enumerate(rows, 2):
-        get = lambda f: (r[mapping[f]] if mapping.get(f) is not None and mapping[f] < len(r) else None)
+        get = lambda f, r=r: (r[mapping[f]] if mapping.get(f) is not None and mapping[f] < len(r) else None)
         rec, warns, errs = {}, [], []
         rec["name"] = str(get("name")).strip() if get("name") not in (None, "") else None
         if not rec["name"]: errs.append("nombre obligatorio")

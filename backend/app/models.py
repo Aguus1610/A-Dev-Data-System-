@@ -1,15 +1,29 @@
 """Modelo relacional (SQLAlchemy 2.0). NO EJECUTADO en el entorno de desarrollo del agente (sin red para instalar
 dependencias). Entidades pendientes del listado de la spec: ver docs/DATABASE.md. Importes: Numeric (Decimal)."""
 from __future__ import annotations
-from datetime import datetime, timezone
-from decimal import Decimal
-from sqlalchemy import (ForeignKey, String, Numeric, Integer, DateTime, Boolean, Text, UniqueConstraint, CheckConstraint, Index, JSON)
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
 import uuid
+from datetime import UTC, datetime
+from decimal import Decimal
+
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 def _id() -> str: return uuid.uuid4().hex
-def _now() -> datetime: return datetime.now(timezone.utc)
+def _now() -> datetime: return datetime.now(UTC)
 MONEY = Numeric(14, 2)
 
 
@@ -73,7 +87,7 @@ class Product(Base):
     brand: Mapped[str | None] = mapped_column(String(80))
     description: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(16), default="draft")
-    variants: Mapped[list["ProductVariant"]] = relationship(back_populates="product", cascade="all, delete-orphan")
+    variants: Mapped[list[ProductVariant]] = relationship(back_populates="product", cascade="all, delete-orphan")
 
 
 class ProductVariant(Base):
@@ -128,7 +142,7 @@ class Invoice(Base):
     vat: Mapped[Decimal | None] = mapped_column(MONEY)
     total: Mapped[Decimal | None] = mapped_column(MONEY)
     status: Mapped[str] = mapped_column(String(16), default="review")    # review | confirmed
-    lines: Mapped[list["InvoiceLine"]] = relationship(back_populates="invoice", cascade="all, delete-orphan")
+    lines: Mapped[list[InvoiceLine]] = relationship(back_populates="invoice", cascade="all, delete-orphan")
     # clave fiscal única: evita la misma factura aunque llegue como foto y como PDF
     __table_args__ = (UniqueConstraint("store_id", "supplier_cuit", "doc_type", "point_of_sale", "number", name="uq_invoice_fiscal_key"),)
 

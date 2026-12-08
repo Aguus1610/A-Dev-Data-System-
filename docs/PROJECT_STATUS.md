@@ -1,4 +1,5 @@
 ## Publicación local en Pages · 08/12/2026
+Control de calidad: Ruff 0.17.6 sin errores y pytest con 52 pruebas aprobadas y una omitida. Se verificaron en Pages la revisión de texto, los formularios de variantes y fotos, la consulta y la descarga de Excel.
 El menú de frontend/pages permite captura, importación múltiple, carga de variantes, filtro de stock, factura con revisión y Excel. IndexedDB almacena los movimientos por navegador y lee las capturas anteriores. No sincroniza entre dispositivos. Excel genera Inventario y Movimientos sin imágenes. Para facturas usar proveedor y número como referencia única. Revisar siempre los importes y los renglones omitidos antes de confirmar. El lector busca cantidad, descripción, precio unitario e importe en la misma línea. Los módulos de PDF, OCR y Excel se descargan al usarlos.
 Pasaron 11 pruebas de lógica TypeScript transpiladas con esbuild y 4 de la versión local, incluida la estructura del libro con un doble de prueba. Con Python 3.12 pasaron 52 pruebas y se omitió una de OCR que requiere una foto externa. El informe siguiente corresponde a la entrega original con API.
 

@@ -1,11 +1,12 @@
 """Parser determinístico de texto de comprobantes argentinos (texto digital u OCR).
 Todo lo que no se pueda interpretar queda en `unparsed_lines`/`issues` para revisión humana."""
 from __future__ import annotations
+
 import re
-from decimal import Decimal
+
+from .classify import classify_line, extract_attrs, normalize_name, suggest_category
 from .models import Invoice, InvoiceLine
 from .money import parse_ar_amount
-from .classify import classify_line, suggest_category, extract_attrs, normalize_name
 
 AMT = r"-?\d+(?:\.\d{3})*,\d{2}"
 LINE_RX = re.compile(

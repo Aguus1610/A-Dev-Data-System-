@@ -1,7 +1,9 @@
 from __future__ import annotations
+
 from fastapi import Depends, Header, HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+
 from .config import settings
 from .domain.authz import can
 from .security import read_token

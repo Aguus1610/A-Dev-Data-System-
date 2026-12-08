@@ -1,28 +1,39 @@
 """API REST (FastAPI). NO EJECUTADA por el agente: el entorno no pudo instalar fastapi/sqlalchemy (sin red).
 Primera tarea del siguiente paso: `pip install -r requirements.txt && pytest` y corregir lo que aparezca."""
 from __future__ import annotations
-import hashlib, os, tempfile
-from datetime import datetime, timezone
+
+import os
+import tempfile
+from datetime import UTC, datetime
 from decimal import Decimal
-from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
+
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import create_engine, select, func
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from .config import settings
-from .deps import engine, SessionLocal, db, current, need
-from .models import Base, Category, Product, ProductVariant, StockMovement, User, Store, AuditLog
-from .security import make_token, read_token, verify_password
+from .deps import db, need
 from .domain.categories_seed import SEED, make_sku
-from .domain.parser import parse_invoice_text
-from .domain.validation import validate_invoice, summary
 from .domain.duplicates import sha256_bytes
-from .ocr.pipeline import extract_pages, validate_file, FileRejected
+from .domain.parser import parse_invoice_text
+from .domain.validation import summary, validate_invoice
 from .exporters.xlsx import build_workbook
+from .models import (
+    AuditLog,
+    Category,
+    Product,
+    ProductVariant,
+    StockMovement,
+    User,
+)
+from .ocr.pipeline import FileRejected, extract_pages, validate_file
+from .security import make_token, verify_password
 
 app = FastAPI(title="A-Dev Stock Vision", version="1.0.0-dev")
-from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware
+
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
 
 
@@ -35,7 +46,8 @@ class ProductIn(BaseModel):
     idempotency_key: str = Field(min_length=8, max_length=100)     # evita duplicar al reintentar offline
 
 
-from .routes import router  # noqa: E402
+from .routes import router
+
 app.include_router(router)
 
 
@@ -99,7 +111,7 @@ async def invoice_preview(file: UploadFile = File(...), c: dict = Depends(need("
 def export_xlsx(c: dict = Depends(need("export")), s: Session = Depends(db)):
     prods = s.scalars(select(Product).where(Product.store_id == c["store"])).all()
     vars_ = s.scalars(select(ProductVariant).where(ProductVariant.store_id == c["store"])).all()
-    snap = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    snap = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "products": [{"id": p.id, "name": p.name, "status": p.status} for p in prods],
             "variants": [{"id": v.id, "product_id": v.product_id, "sku": v.sku, "color": v.color, "size": v.size, "stock": v.stock, "cost": v.cost,
                           "price": v.price, "barcode": v.barcode, "supplier_code": v.supplier_code} for v in vars_]}

@@ -1,5 +1,6 @@
 import re
 
+
 def normalize_cuit(s: str) -> str | None:
     d = re.sub(r"\D", "", s or "")
     return d if len(d) == 11 else None

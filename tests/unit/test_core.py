@@ -1,16 +1,22 @@
-import json, os, sys, pathlib, unittest, tempfile, threading
+import json
+import pathlib
+import sys
+import threading
+import unittest
 from decimal import Decimal as D
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.domain.money import parse_ar_amount, fmt_ar
+from app.domain.classify import extract_attrs, suggest_category
 from app.domain.cuit import is_valid_cuit
-from app.domain.parser import parse_invoice_text
-from app.domain.validation import validate_invoice, summary
-from app.domain.models import LineType, ValidationStatus
-from app.domain.inventory import *
-from app.domain.duplicates import *
 from app.domain.dictionary import SupplierDictionary
-from app.domain.classify import suggest_category, extract_attrs
+from app.domain.duplicates import *
+from app.domain.inventory import *
+from app.domain.models import LineType, ValidationStatus
+from app.domain.money import fmt_ar, parse_ar_amount
+from app.domain.parser import parse_invoice_text
+from app.domain.validation import summary, validate_invoice
+
 FX = ROOT / "tests" / "fixtures"
 
 
@@ -46,12 +52,12 @@ class Factura001(unittest.TestCase):
     def test_lines_and_totals(self):
         s = summary(self.inv)
         self.assertEqual(s["lines"], 19); self.assertEqual(s["merchandise_lines"], 18)
-        self.assertEqual(s["merchandise_units"], D(e := self.exp["merchandise_units"]))
+        self.assertEqual(s["merchandise_units"], D(self.exp["merchandise_units"]))
         self.assertEqual(s["merchandise_amount"], D(self.exp["merchandise_amount"]))
         self.assertEqual(s["shipping_amount"], D(self.exp["shipping_amount"]))
 
     def test_shipping_not_merchandise(self):
-        env = [l for l in self.inv.lines if l.supplier_code == "EN"][0]
+        env = next(line for line in self.inv.lines if line.supplier_code == "EN")
         self.assertEqual(env.line_type, LineType.SHIPPING); self.assertNotIn(env, self.inv.merchandise_lines)
 
     def test_codes_are_text_with_leading_zeros_and_symbols(self):

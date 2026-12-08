@@ -1,0 +1,5 @@
+target-version = "py312"
+
+# FastAPI constructs dependency markers once when registering routes.
+[lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "app.deps.need", "backend.app.deps.need"]

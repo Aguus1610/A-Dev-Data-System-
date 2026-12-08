@@ -3,7 +3,10 @@ IMPORTANTE: los encabezados oficiales NO se pueden verificar en este entorno (si
 incluida es un BORRADOR marcado verified=false: reemplácela por una exportación real de la tienda
 (docs/TIENDANUBE.md). Con verified=false el exportador se niega a generar salvo allow_unverified=True."""
 from __future__ import annotations
-import csv, io, json
+
+import csv
+import io
+import json
 from decimal import Decimal
 from pathlib import Path
 

@@ -1,16 +1,32 @@
-import os, sys, pathlib, unittest, tempfile, zipfile, json
+import json
+import os
+import pathlib
+import sys
+import tempfile
+import unittest
+import zipfile
 from decimal import Decimal as D
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
-from openpyxl import Workbook
-from app.domain.authz import can, require, ensure_same_store, Forbidden
-from app.domain.costs import allocate_expenses, final_unit_cost, CostError
-from app.domain.invoice_confirm import build_confirmation, ConfirmationError, DuplicateInvoice
+from app.domain.authz import Forbidden, can, ensure_same_store, require
+from app.domain.costs import CostError, allocate_expenses, final_unit_cost
 from app.domain.inventory import ImportPurpose
+from app.domain.invoice_confirm import (
+    ConfirmationError,
+    DuplicateInvoice,
+    build_confirmation,
+)
 from app.domain.parser import parse_invoice_text
 from app.domain.validation import validate_invoice
-from app.exporters.excel_import import read_sheet, suggest_mapping, import_rows
-from app.exporters.photos import build_photo_zip, make_thumbnail, compress_jpeg, safe_name
+from app.exporters.excel_import import import_rows, read_sheet, suggest_mapping
+from app.exporters.photos import (
+    build_photo_zip,
+    compress_jpeg,
+    make_thumbnail,
+    safe_name,
+)
+from openpyxl import Workbook
 
 FX = ROOT / "tests" / "fixtures"
 def inv001(): return validate_invoice(parse_invoice_text((FX / "test_factura_001.txt").read_text(encoding="utf-8"), "Pupé Moda"))
@@ -30,7 +46,7 @@ class Authz(unittest.TestCase):
 
 
 class Costs(unittest.TestCase):
-    ITEMS = [{"key": "a", "quantity": D("1"), "amount": D("100.00")}, {"key": "b", "quantity": D("2"), "amount": D("200.00")}, {"key": "c", "quantity": D("3"), "amount": D("300.00")}]
+    ITEMS = ({"key": "a", "quantity": D(1), "amount": D("100.00")}, {"key": "b", "quantity": D(2), "amount": D("200.00")}, {"key": "c", "quantity": D(3), "amount": D("300.00")})
 
     def test_sum_is_exact_for_all_methods(self):
         for m in ("value", "quantity"):
@@ -40,12 +56,12 @@ class Costs(unittest.TestCase):
         self.assertEqual(sum(allocate_expenses(self.ITEMS, D("10.00"), "quantity").values()), D("10.00"))   # 1/6,2/6,3/6 con restos
 
     def test_none_and_manual(self):
-        self.assertEqual(set(allocate_expenses(self.ITEMS, D("100"), "none").values()), {D("0.00")})
-        self.assertEqual(allocate_expenses(self.ITEMS, D("10"), "manual", {"a": D("10")})["a"], D("10.00"))
-        with self.assertRaises(CostError): allocate_expenses(self.ITEMS, D("10"), "manual", {"a": D("9")})
+        self.assertEqual(set(allocate_expenses(self.ITEMS, D(100), "none").values()), {D("0.00")})
+        self.assertEqual(allocate_expenses(self.ITEMS, D(10), "manual", {"a": D(10)})["a"], D("10.00"))
+        with self.assertRaises(CostError): allocate_expenses(self.ITEMS, D(10), "manual", {"a": D(9)})
 
     def test_final_cost_keeps_invoiced_separate(self):
-        self.assertEqual(final_unit_cost(D("2"), D("200.00"), D("10.00")), D("105.00"))
+        self.assertEqual(final_unit_cost(D(2), D("200.00"), D("10.00")), D("105.00"))
 
 
 class Payload(unittest.TestCase):
@@ -131,7 +147,7 @@ class Photos(unittest.TestCase):
         from PIL import Image
         with tempfile.TemporaryDirectory() as d:
             a = os.path.join(d, "a.jpg"); Image.new("RGB", (50, 30), "red").save(a)
-            before = open(a, "rb").read()
+            before = pathlib.Path(a).read_bytes()
             out = os.path.join(d, "p.zip")
             r = build_photo_zip([{"owner": "BIL-0001", "variants": ["BIL-0001"], "path": a, "view": "frente"},
                                  {"owner": "../../etc", "path": a, "view": "detalle"}, {"owner": "X", "path": os.path.join(d, "no.jpg")}], out)
@@ -139,9 +155,11 @@ class Photos(unittest.TestCase):
             names = zipfile.ZipFile(out).namelist()
             self.assertIn("fotos/BIL-0001/01_frente.jpg", names); self.assertIn("manifiesto.csv", names)
             self.assertTrue(all(".." not in n.replace("..._", "") and not n.startswith("/") for n in names))
-            self.assertEqual(open(a, "rb").read(), before)                       # el original no se toca
+            self.assertEqual(pathlib.Path(a).read_bytes(), before)                       # el original no se toca
             self.assertEqual(json.loads(zipfile.ZipFile(out).read("manifiesto.json"))["faltantes"][0]["owner"], "X")
-            t = os.path.join(d, "t.jpg"); make_thumbnail(a, t, 20); self.assertLessEqual(max(Image.open(t).size), 20)
+            t = os.path.join(d, "t.jpg"); make_thumbnail(a, t, 20)
+            with Image.open(t) as image:
+                self.assertLessEqual(max(image.size), 20)
             c = os.path.join(d, "c.jpg"); compress_jpeg(a, c); self.assertTrue(os.path.getsize(c) > 0)
         self.assertEqual(safe_name("../x y"), "x_y")
 

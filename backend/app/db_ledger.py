@@ -1,7 +1,9 @@
 """Libro de stock sobre la base de datos (misma semántica que domain/inventory.py). NO EJECUTADO (sin SQLAlchemy en el entorno del agente)."""
 from __future__ import annotations
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from .models import ProductVariant, StockMovement
 
 

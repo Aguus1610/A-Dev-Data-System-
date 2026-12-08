@@ -1,6 +1,12 @@
 """Paquete de fotografías por SKU con manifiesto + procesamiento básico sin alterar el original (Tarea 3 / spec §20)."""
 from __future__ import annotations
-import csv, io, json, os, re, zipfile
+
+import csv
+import io
+import json
+import os
+import re
+import zipfile
 
 
 def safe_name(s: str) -> str:

@@ -1,6 +1,13 @@
 """Capa de IA independiente del proveedor. La IA SUGIERE; las reglas de negocio deciden (spec §5)."""
 from __future__ import annotations
-import base64, hashlib, json, os, re, urllib.request, urllib.error
+
+import base64
+import hashlib
+import json
+import os
+import re
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 
 ATTRS = ["product_type", "category", "subcategory", "primary_color", "secondary_colors", "pattern", "sleeve",

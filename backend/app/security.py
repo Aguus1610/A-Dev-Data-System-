@@ -1,7 +1,13 @@
 """Hash de contraseñas (scrypt, stdlib) y tokens firmados HMAC con expiración.
 Decisión pendiente (DECISIONS D-07): reemplazar el token propio por una biblioteca JWT auditada antes de producción."""
 from __future__ import annotations
-import base64, hashlib, hmac, json, os, time
+
+import base64
+import hashlib
+import hmac
+import json
+import os
+import time
 
 
 def hash_password(pw: str, *, n: int = 2**14) -> str:
@@ -15,7 +21,7 @@ def verify_password(pw: str, stored: str) -> bool:
         _, n, salt, h = stored.split("$")
         calc = hashlib.scrypt(pw.encode(), salt=base64.b64decode(salt), n=int(n), r=8, p=1, dklen=32)
         return hmac.compare_digest(calc, base64.b64decode(h))
-    except Exception:
+    except (ValueError, TypeError, KeyError, OverflowError, AttributeError):
         return False
 
 
@@ -35,5 +41,5 @@ def read_token(secret: str, token: str, now: float | None = None) -> dict | None
             return None
         data = json.loads(_ub(body))
         return data if data["exp"] > (now or time.time()) else None
-    except Exception:
+    except (ValueError, TypeError, KeyError, OverflowError, AttributeError):
         return None

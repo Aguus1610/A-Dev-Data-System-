@@ -1,8 +1,9 @@
 """Diccionario de equivalencias por proveedor con historial (spec §15). Sin reentrenar modelos."""
 from __future__ import annotations
+
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 @dataclass
@@ -17,7 +18,7 @@ class SupplierDictionary:
 
     def propose(self, supplier, raw, interpretation, *, user, context="", confirmed=False):
         k = (supplier, raw.upper().strip())
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         if k in self._e:
             e = self._e[k]
             e.history.append({"interpretation": e.interpretation, "confirmed": e.confirmed, "user": e.user, "at": e.at})
@@ -29,7 +30,7 @@ class SupplierDictionary:
     def confirm(self, supplier, raw, *, user):
         e = self._e[(supplier, raw.upper().strip())]
         e.history.append({"interpretation": e.interpretation, "confirmed": e.confirmed, "user": e.user, "at": e.at})
-        e.confirmed, e.user, e.at = True, user, datetime.now(timezone.utc).isoformat()
+        e.confirmed, e.user, e.at = True, user, datetime.now(UTC).isoformat()
 
     def pending(self): return [e for e in self._e.values() if not e.confirmed]
 
@@ -37,5 +38,5 @@ class SupplierDictionary:
         """Aplica SOLO equivalencias confirmadas (palabras completas)."""
         for (s, raw), e in self._e.items():
             if s == supplier and e.confirmed:
-                text = re.sub(rf"\b{re.escape(raw)}\b", e.interpretation, text, flags=re.I)
+                text = re.sub(rf"\b{re.escape(raw)}\b", e.interpretation, text, flags=re.IGNORECASE)
         return text

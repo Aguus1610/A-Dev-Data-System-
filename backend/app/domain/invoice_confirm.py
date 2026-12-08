@@ -1,9 +1,11 @@
 """Confirmación humana de una factura (Tarea 2): solo se registra lo confirmado y consistente."""
 from __future__ import annotations
+
 import copy
 from decimal import Decimal
-from .cuit import is_valid_cuit
+
 from .costs import allocate_expenses, final_unit_cost
+from .cuit import is_valid_cuit
 from .duplicates import document_duplicate_reasons
 from .inventory import ImportPurpose
 from .models import Invoice, LineType, ValidationStatus
@@ -45,7 +47,7 @@ def build_confirmation(inv: Invoice, *, purpose: ImportPurpose, sha256: str | No
     if dups and not allow_duplicate: raise DuplicateInvoice("comprobante ya registrado", [f"{i}:{r}" for i, r in dups])
 
     prods = [l for l in inv.lines if l.line_type == LineType.PRODUCT]
-    expense_total = sum((l.amount for l in inv.lines if l.line_type in EXPENSE_TYPES), Decimal("0"))
+    expense_total = sum((l.amount for l in inv.lines if l.line_type in EXPENSE_TYPES), Decimal(0))
     alloc = allocate_expenses([{"key": str(l.line_no), "quantity": l.quantity, "amount": l.amount} for l in prods], expense_total, expense_method, manual_expenses)
     pending = [l.line_no for l in prods if l.suggestion and l.suggestion.needs_review]
     cost_rows = []
@@ -67,6 +69,7 @@ def build_confirmation(inv: Invoice, *, purpose: ImportPurpose, sha256: str | No
 def invoice_from_payload(d: dict) -> Invoice:
     """Reconstruye el comprobante revisado por el usuario (JSON del cliente). Importes siempre desde texto -> Decimal."""
     from decimal import Decimal as _D
+
     from .models import InvoiceLine
     h = d.get("header", {})
     dec = lambda v: None if v in (None, "", "None") else _D(str(v))

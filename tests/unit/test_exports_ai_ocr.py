@@ -1,22 +1,27 @@
-import os, sys, pathlib, unittest, tempfile, io
+import os
+import pathlib
+import sys
+import tempfile
+import unittest
 from decimal import Decimal as D
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
-from openpyxl import load_workbook
-from app.exporters.xlsx import build_workbook, ORDER
-from app.exporters.tiendanube import export_csv, UnverifiedTemplate, load_template
 from app.ai.base import *
-from app.ocr.pipeline import validate_file, FileRejected, extract_pages
 from app.domain.parser import parse_invoice_text
-from app.domain.validation import validate_invoice, summary
+from app.domain.validation import validate_invoice
+from app.exporters.tiendanube import UnverifiedTemplate, export_csv
+from app.exporters.xlsx import ORDER, build_workbook
+from app.ocr.pipeline import FileRejected, extract_pages, validate_file
+from openpyxl import load_workbook
 
 SNAP = {
     "generated_at": "2026-12-06", "template_version": "1",
     "products": [{"id": "P1", "name": "Billetera hombre mediana PU", "category": "Accesorios", "subcategory": "Billeteras", "status": "borrador"},
                  {"id": "P2", "name": "Lona rayada", "category": None}],
-    "variants": [{"id": "V1", "product_id": "P1", "sku": "BIL-0001", "color": "Negro", "stock": 2, "cost": D("7438.02"), "price": D("14900"), "supplier_code": "06902103"},
+    "variants": [{"id": "V1", "product_id": "P1", "sku": "BIL-0001", "color": "Negro", "stock": 2, "cost": D("7438.02"), "price": D(14900), "supplier_code": "06902103"},
                  {"id": "V2", "product_id": "P1", "sku": "BIL-0002", "color": None, "stock": 0, "cost": None, "price": None, "supplier_code": "06902103"}],
-    "invoice_lines": [{"invoice_id": "F1", "line_no": 1, "supplier_code": "01710800", "description": "LONA RAYADA", "line_type": "producto", "qty": D("1"), "unit_price": D("9752.07"), "amount": D("9752.07"), "status": "ok"}],
+    "invoice_lines": [{"invoice_id": "F1", "line_no": 1, "supplier_code": "01710800", "description": "LONA RAYADA", "line_type": "producto", "qty": D(1), "unit_price": D("9752.07"), "amount": D("9752.07"), "status": "ok"}],
     "pending": [{"item": "Lona rayada", "ref": "P2", "reason": "pendiente de clasificación"}],
     "movements": [{"id": 1, "variant_id": "V1", "type": "entrada_recepcion", "before": 0, "delta": 2, "after": 2, "reason": "recepción", "user": "u", "at": "2026-12-06T10:00:00"}],
 }
@@ -50,7 +55,7 @@ class Csv(unittest.TestCase):
 
 
 class AI(unittest.TestCase):
-    CATS = {"Accesorios", "Remeras"}
+    CATS = frozenset({"Accesorios", "Remeras"})
 
     def test_schema_and_review_flags(self):
         raw = {"category": {"value": "Accesorios", "confidence": 0.9, "evidence": "billetera visible", "source": "imagen"},

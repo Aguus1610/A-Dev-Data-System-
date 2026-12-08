@@ -1,8 +1,10 @@
 """Reglas de inventario: movimientos auditables, idempotentes y atómicos (spec §13, §16)."""
 from __future__ import annotations
-import threading, itertools
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+
+import itertools
+import threading
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from enum import Enum
 
 
@@ -51,7 +53,7 @@ class InventoryLedger:
             if after < 0:
                 raise InsufficientStock(f"stock resultante negativo ({before}{delta:+d})")
             m = Movement(next(self._seq), variant_id, mtype, after - before, before, after, reason, user,
-                         datetime.now(timezone.utc).isoformat(), key, ref)
+                         datetime.now(UTC).isoformat(), key, ref)
             self._stock[variant_id] = after
             self._keys[key] = m
             self.movements.append(m)

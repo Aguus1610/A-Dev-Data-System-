@@ -1,26 +1,49 @@
 """Endpoints de las Tareas 1-3. NO EJECUTADO por el agente (sin fastapi/sqlalchemy en su entorno): primera tarea = pytest + corregir."""
 from __future__ import annotations
-import json, os, hashlib, tempfile
+
+import hashlib
+import json
+import os
+import tempfile
 from decimal import Decimal
+
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import select, func, or_
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from .config import settings
-from .deps import db, need, current
-from .models import (Store, User, Category, Product, ProductVariant, ProductImage, Invoice, InvoiceLine, CommercialDocument,
-                     InvoiceLineVariantAllocation, CostHistory, StockMovement, AuditLog)
-from .security import hash_password, make_token
-from .db_ledger import apply_movement, StockError
+from .db_ledger import StockError, apply_movement
+from .deps import db, need
 from .domain.categories_seed import SEED, make_sku
 from .domain.inventory import ImportPurpose
-from .domain.invoice_confirm import build_confirmation, invoice_from_payload, ConfirmationError, DuplicateInvoice
-from .exporters.excel_import import read_sheet, suggest_mapping, import_rows
+from .domain.invoice_confirm import (
+    ConfirmationError,
+    DuplicateInvoice,
+    build_confirmation,
+    invoice_from_payload,
+)
+from .exporters.excel_import import import_rows, read_sheet, suggest_mapping
 from .exporters.photos import build_photo_zip
-from .exporters.tiendanube import export_csv, UnverifiedTemplate, load_template
-from .ocr.pipeline import validate_file, FileRejected
+from .exporters.tiendanube import UnverifiedTemplate, export_csv
+from .models import (
+    AuditLog,
+    Category,
+    CommercialDocument,
+    CostHistory,
+    Invoice,
+    InvoiceLine,
+    InvoiceLineVariantAllocation,
+    Product,
+    ProductImage,
+    ProductVariant,
+    StockMovement,
+    Store,
+    User,
+)
+from .ocr.pipeline import FileRejected, validate_file
+from .security import hash_password, make_token
 
 router = APIRouter()
 
@@ -199,10 +222,10 @@ def tiendanube_csv(allow_unverified: bool = False, c: dict = Depends(need("expor
 
 
 @router.post("/api/products/{product_id}/photos")
-async def upload_photo(product_id: str, view: str = Form("front"), file: UploadFile = File(...), c: dict = Depends(need("product.write")), s: Session = Depends(db)):
+def upload_photo(product_id: str, view: str = Form("front"), file: UploadFile = File(...), c: dict = Depends(need("product.write")), s: Session = Depends(db)):
     p = s.scalar(select(Product).where(Product.id == product_id, Product.store_id == c["store"]))
     if not p: raise HTTPException(404, "producto no encontrado")
-    data = await file.read()
+    data = file.file.read()
     try: mime = validate_file(data)
     except FileRejected as e: raise HTTPException(415, str(e))
     if not mime.startswith("image/"): raise HTTPException(415, "solo imágenes")

@@ -1,7 +1,8 @@
 """Dinero con Decimal. Nunca float para importes (spec §10)."""
 from __future__ import annotations
+
 import re
-from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 CENT = Decimal("0.01")
 _AMT = re.compile(r"^-?\d{1,3}(?:\.\d{3})*,\d{1,2}$|^-?\d+,\d{1,2}$|^-?\d+(?:\.\d+)?$")
