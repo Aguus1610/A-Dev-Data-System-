@@ -11,6 +11,7 @@ from sqlalchemy import create_engine, select, func
 from sqlalchemy.orm import Session, sessionmaker
 
 from .config import settings
+from .deps import engine, SessionLocal, db, current, need
 from .models import Base, Category, Product, ProductVariant, StockMovement, User, Store, AuditLog
 from .security import make_token, read_token, verify_password
 from .domain.categories_seed import SEED, make_sku
@@ -20,22 +21,9 @@ from .domain.duplicates import sha256_bytes
 from .ocr.pipeline import extract_pages, validate_file, FileRejected
 from .exporters.xlsx import build_workbook
 
-engine = create_engine(settings.database_url, connect_args={"check_same_thread": False} if settings.database_url.startswith("sqlite") else {})
-SessionLocal = sessionmaker(engine, expire_on_commit=False)
 app = FastAPI(title="A-Dev Stock Vision", version="1.0.0-dev")
-
-
-def db():
-    s = SessionLocal()
-    try: yield s
-    finally: s.close()
-
-
-def current(authorization: str = Header(default="")) -> dict:
-    if not settings.secret_key: raise HTTPException(503, "ASV_SECRET_KEY no configurada")
-    data = read_token(settings.secret_key, authorization.removeprefix("Bearer ").strip())
-    if not data: raise HTTPException(401, "no autorizado")
-    return data
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
 
 
 class Login(BaseModel): email: str; password: str
@@ -45,6 +33,10 @@ class VariantIn(BaseModel):
 class ProductIn(BaseModel):
     name: str = Field(min_length=1, max_length=200); category: str | None = None; variants: list[VariantIn] = Field(min_length=1)
     idempotency_key: str = Field(min_length=8, max_length=100)     # evita duplicar al reintentar offline
+
+
+from .routes import router  # noqa: E402
+app.include_router(router)
 
 
 @app.get("/health")
@@ -59,7 +51,7 @@ def login(b: Login, s: Session = Depends(db)):
 
 
 @app.post("/api/bootstrap-categories")
-def bootstrap(c: dict = Depends(current), s: Session = Depends(db)):
+def bootstrap(c: dict = Depends(need("category.write")), s: Session = Depends(db)):
     if s.scalar(select(func.count()).select_from(Category).where(Category.store_id == c["store"])): return {"created": 0}
     n = 0
     for pos, (cat, subs) in enumerate(SEED.items()):
@@ -70,7 +62,7 @@ def bootstrap(c: dict = Depends(current), s: Session = Depends(db)):
 
 
 @app.post("/api/products")
-def create_product(b: ProductIn, c: dict = Depends(current), s: Session = Depends(db)):
+def create_product(b: ProductIn, c: dict = Depends(need("product.write")), s: Session = Depends(db)):
     """Flujo vertical: registra producto + variantes + stock inicial (recuento) de forma atómica e idempotente."""
     if s.scalar(select(StockMovement).where(StockMovement.store_id == c["store"], StockMovement.idempotency_key == f"{b.idempotency_key}:0")):
         raise HTTPException(409, "operación ya registrada")
@@ -88,7 +80,7 @@ def create_product(b: ProductIn, c: dict = Depends(current), s: Session = Depend
 
 
 @app.post("/api/invoices/preview")
-async def invoice_preview(file: UploadFile = File(...), c: dict = Depends(current)):
+async def invoice_preview(file: UploadFile = File(...), c: dict = Depends(need("invoice.import"))):
     """Procesa un comprobante y devuelve el resultado PARA REVISIÓN. No persiste nada sin confirmación humana."""
     data = await file.read()
     try: validate_file(data)
@@ -104,7 +96,7 @@ async def invoice_preview(file: UploadFile = File(...), c: dict = Depends(curren
 
 
 @app.get("/api/export/xlsx")
-def export_xlsx(c: dict = Depends(current), s: Session = Depends(db)):
+def export_xlsx(c: dict = Depends(need("export")), s: Session = Depends(db)):
     prods = s.scalars(select(Product).where(Product.store_id == c["store"])).all()
     vars_ = s.scalars(select(ProductVariant).where(ProductVariant.store_id == c["store"])).all()
     snap = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
