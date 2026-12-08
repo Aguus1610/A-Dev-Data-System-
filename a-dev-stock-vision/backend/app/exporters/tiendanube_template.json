@@ -1,0 +1,17 @@
+{
+ "verified": false,
+ "note": "BORRADOR sin verificar. Reemplazar por la plantilla real exportada desde la tienda (ver docs/TIENDANUBE.md).",
+ "version": "draft-0",
+ "delimiter": ";", "decimal": ",", "encoding": "utf-8-sig",
+ "columns": [
+  {"header": "Nombre", "source": "product.name", "first_row_only": true},
+  {"header": "Categorías", "source": "product.category", "first_row_only": true},
+  {"header": "Valor de propiedad 1", "source": "variant.color"},
+  {"header": "Valor de propiedad 2", "source": "variant.size"},
+  {"header": "Precio", "source": "variant.price"},
+  {"header": "Stock", "source": "variant.stock"},
+  {"header": "SKU", "source": "variant.sku"},
+  {"header": "Código de barras", "source": "variant.barcode"},
+  {"header": "Descripción", "source": "product.description", "first_row_only": true}
+ ]
+}

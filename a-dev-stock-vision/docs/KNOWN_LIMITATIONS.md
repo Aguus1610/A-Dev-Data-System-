@@ -1,0 +1,1 @@
+Ver PROJECT_STATUS (NO verificado / Faltan) y VALIDATION_REPORT. V1.0 no cumple aún los criterios de aceptación §29 (instalable en móvil, IA real, PDF, multipágina, ZIP de fotos, pruebas E2E, offline).

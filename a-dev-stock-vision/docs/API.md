@@ -1,0 +1,1 @@
+Endpoints en `main.py`: `GET /health`, `POST /api/auth/login`, `POST /api/bootstrap-categories`, `POST /api/products`, `POST /api/invoices/preview`, `GET /api/export/xlsx`. (No ejecutados.) Pendiente: confirmación de factura, recepción/conciliación, relevamientos, importación Excel, ZIP de fotos, proveedores, auditoría.

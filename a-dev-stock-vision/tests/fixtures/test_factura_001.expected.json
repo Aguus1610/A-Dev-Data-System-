@@ -1,0 +1,7 @@
+{
+ "number": "00033879", "point_of_sale": "0004", "issue_date": "2026-11-30", "doc_type": "FACTURA A",
+ "supplier_cuit": "33710645669", "lines": 19, "merchandise_lines": 18, "merchandise_units": "28",
+ "merchandise_amount": "150411.63", "shipping_amount": "14442.98", "subtotal": "164854.61",
+ "vat": "34619.46", "total": "199474.07", "cae": "86485199993428", "cae_due": "2026-12-10",
+ "pending_classification_codes": ["01710800"], "ambiguous_codes": ["413200303"]
+}

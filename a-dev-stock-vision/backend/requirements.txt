@@ -1,0 +1,13 @@
+# Rangos mínimos NO verificados por el agente (sin red). Fijar con un lockfile tras `pip install` y `pip freeze`.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+sqlalchemy>=2.0
+alembic>=1.13
+pydantic>=2.6
+python-multipart>=0.0.9
+openpyxl>=3.1
+pdfplumber>=0.11
+pypdf>=4.0
+pillow>=10
+opencv-python-headless>=4.9
+pytesseract>=0.3.10

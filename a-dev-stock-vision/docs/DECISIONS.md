@@ -1,0 +1,11 @@
+# Decisiones y riesgos
+- D-01 Dominio puro y probado primero; la API/BD se verifican cuando haya red (el entorno no pudo instalar fastapi/sqlalchemy).
+- D-02 PyMuPDF **no usado** (licencia AGPL/comercial: revisar antes). Se usa pdfplumber/pypdf/Tesseract/OpenCV/Pillow.
+- D-03 Importes `Decimal`; la exportación Excel convierte a número solo para presentación.
+- D-04 CSV Tiendanube: plantilla sin verificar, bloqueada por defecto (no se inventan encabezados).
+- D-05 Tolerancia de redondeo 0,02 configurable; diferencias dentro de ella se reportan, no se ocultan.
+- D-06 Tipo de comprobante: si el OCR no lee la letra, queda `None` + aviso (no se asume).
+- D-07 PENDIENTE DE APROBACIÓN: token HMAC propio → reemplazar por biblioteca JWT auditada.
+- D-08 PENDIENTE: `IVA contenido` del pie (Régimen de Transparencia Fiscal) no se usa en cálculos; consultar con contador.
+- D-09 Migración inicial vía `create_all`; migraciones posteriores explícitas.
+- D-10 Contradicciones de la spec: 'todo en V1.0' vs. alcance real en una sesión; 'sin datos simulados' vs. fixtures (se usa transcripción verificada, anonimizada); 'gratuito' vs. IA comercial (opcional, con límite).
